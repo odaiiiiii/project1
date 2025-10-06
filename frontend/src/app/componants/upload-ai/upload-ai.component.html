@@ -1,0 +1,38 @@
+<div class="card">
+  <h2>Upload Data File + Generate AI Report</h2>
+
+  <label>Select CSV or Excel File</label>
+  <input
+    type="file"
+    (change)="onFileSelected($event)"
+    accept=".csv,.xls,.xlsx"
+  />
+  <div class="small">Allowed: CSV, XLSX, XLS</div>
+
+  <label style="margin-top:12px">AI Prompt / Context</label>
+  <textarea [(ngModel)]="prompt" placeholder="Enter what you want the AI model to do..."></textarea>
+
+  <div class="buttons">
+    <button
+      class="btn-primary"
+      (click)="generateReport()"
+      [disabled]="loading || !file"
+    >
+      {{loading ? 'Processing...' : 'Generate'}}
+    </button>
+    <button
+      class="btn-ghost"
+      (click)="downloadPdf()"
+      [disabled]="!pdfUrl"
+    >
+      Download PDF
+    </button>
+  </div>
+
+  <hr />
+
+  <h3>Result</h3>
+  <div id="resultArea">
+    <pre>{{ report || 'The result will appear here...' }}</pre>
+  </div>
+</div>
