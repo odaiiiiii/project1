@@ -2,10 +2,10 @@
   <h2>Upload Data File + Generate AI Report</h2>
 
   <label>Select CSV or Excel File</label>
-  <input type="file" (change)="onFileSelected($event)" accept=".csv,.xls,.xlsx" />
+  <input type="file" (change)="onFileSelected($event)" accept=".csv,.xls,.xlsx"  style=" font-weight: bold;margin-right: 703px;font-size: 14px;"/>
   <div class="small">Allowed: CSV, XLSX, XLS</div>
 
-  <label style="margin-top:12px">AI Prompt / Context</label>
+  <label style="margin-top:40px; margin-bottom: 10px;margin-left: 22px;">AI Prompt / Context</label>
   <textarea [(ngModel)]="prompt" placeholder="Enter what you want the AI model to do..."></textarea>
 
   <div class="buttons">
@@ -19,9 +19,10 @@
 
   <hr />
 
-  <h3>Result</h3>
+  <h3 class="result">Result</h3>
   <div id="resultArea">
-    <pre>{{ report || 'The result will appear here...' }}</pre>
-      
+    <pre style="width: 92%; margin-right: 24px; direction: ltr;
+">{{ report || 'The result will appear here...' }}</pre>
+
   </div>
 </div>
