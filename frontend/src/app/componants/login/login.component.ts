@@ -18,13 +18,10 @@ export class LoginComponent {
     password: ''
   };
 
-  // onSubmit(form: any) {
-  //   if (form.valid) {
-  //     console.log('Form Submitted!', this.user);
-  //   } else {
-  //     console.log('Form is invalid');
-  //   }
-  // }
+  constructor(
+    private authService: AuthService,   // ✅ حقن الخدمة
+    private router: Router
+  ) {}
 
   onSubmit(form: NgForm) {
     if (!form.valid) {
