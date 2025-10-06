@@ -2,7 +2,7 @@
   <!-- Sign Up Form -->
   <div class="form-container sign-up-container">
     <form #signUpForm="ngForm" (ngSubmit)="onSubmit(signUpForm)">
-      <h1>Create Account</h1>
+      <h1 class="title">Create Account</h1>
 
       <input type="text" placeholder="Name" name="name" [(ngModel)]="user.name" required />
       <div *ngIf="signUpForm.submitted && !user.name" class="error-msg">
@@ -29,7 +29,7 @@
     <div class="overlay">
       <div class="overlay-panel overlay-left">
         <h1>Welcome Back!</h1>
-        <p>To keep connected with us please login with your personal info</p>
+        <p class="discribe">To keep connected with us please login with your personal info</p>
         <button class="ghost" [routerLink]="'/login'">Sign In</button>
       </div>
     </div>
