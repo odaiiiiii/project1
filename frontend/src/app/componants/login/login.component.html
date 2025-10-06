@@ -1,48 +1,24 @@
 <div class="container" id="container">
   <div class="form-container sign-in-container">
     <form #loginForm="ngForm" (ngSubmit)="onSubmit(loginForm)">
-      <h1>Sign in</h1>
+      <h1 class="title">Sign in</h1>
 
-      <input
-        type="email"
-        name="email"
-        #email="ngModel"
-        placeholder="Email"
-        [(ngModel)]="user.email"
-        required
-        email
-      />
+      <input type="email" name="email" #email="ngModel" placeholder="Email" [(ngModel)]="user.email" required email />
 
-      <div
-        *ngIf="
+      <div *ngIf="
           email.invalid && (email.dirty || email.touched || loginForm.submitted)
-        "
-        class="error"
-      >
+        " class="error">
         Email is required
       </div>
 
-      <input
-        type="password"
-        name="password"
-        #password="ngModel"
-        placeholder="Password"
-        [(ngModel)]="user.password"
-        required
-        minlength="6"
-      />
+      <input type="password" name="password" #password="ngModel" placeholder="Password" [(ngModel)]="user.password"
+        required minlength="6" />
 
-      <div
-        *ngIf="password.errors?.['required'] && (password.touched || loginForm.submitted)"
-        class="error"
-      >
+      <div *ngIf="password.errors?.['required'] && (password.touched || loginForm.submitted)" class="error">
         Password is required
       </div>
 
-      <div
-        *ngIf="password.errors?.['minlength'] && (password.touched || loginForm.submitted)"
-        class="error"
-      >
+      <div *ngIf="password.errors?.['minlength'] && (password.touched || loginForm.submitted)" class="error">
         Password must be at least 6 characters
       </div>
 
@@ -55,14 +31,10 @@
 
   <div class="overlay-container">
     <div class="overlay">
-      <div class="overlay-panel overlay-left">
-        <h1>Welcome Back!</h1>
-        <p>To keep connected with us please login with your personal info</p>
-        <button class="ghost" id="signIn">Sign In</button>
-      </div>
+
       <div class="overlay-panel overlay-right">
         <h1>Hello, Friend</h1>
-        <p>Enter your personal details and start journey with us</p>
+        <p class="discribe">Enter your personal details and start journey with us</p>
       </div>
     </div>
   </div>
