@@ -1,5 +1,4 @@
-// controllers/aiController.js
-const fs = require("fs");
+ const fs = require("fs");
 const path = require("path");
 const csv = require("csv-parser");
 const xlsx = require("xlsx");
@@ -40,10 +39,11 @@ exports.analyzeData = async (req, res) => {
     const data = await readDataFile(file);
     const dataSummary = JSON.stringify(data.slice(0, 10), null, 2);
 
-   
     const reportText = await generateAIReport(prompt, dataSummary);
 
-    const filename = `report-${Date.now()}.pdf`;
+    const ext = path.extname(file.originalname);
+    const baseName = path.basename(file.originalname, ext);
+    const filename = `${baseName}.pdf`; 
     const pdfPath = createPDF(reportText, filename);
 
     fs.unlinkSync(file.path);
@@ -55,6 +55,8 @@ exports.analyzeData = async (req, res) => {
     });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: "Error generating report", error: error.toString() });
+    res
+      .status(500)
+      .json({ message: "Error generating report", error: error.toString() });
   }
 };
