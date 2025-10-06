@@ -4,7 +4,7 @@ import { RegisterComponent } from './componants/register/register.component';
 import { UploadAiComponent } from './componants/upload-ai/upload-ai.component';
 
 export const routes: Routes = [
-  { path: '', component: LoginComponent },
+  { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
   { path: 'upload', component: UploadAiComponent },

@@ -24,7 +24,7 @@ export class UploadAiComponent {
       const allowedExtensions = ['csv', 'xls', 'xlsx'];
       const ext = selectedFile.name.split('.').pop()?.toLowerCase();
       if (!ext || !allowedExtensions.includes(ext)) {
-        alert('امتداد الملف غير مسموح. استخدم CSV أو XLS/XLSX.');
+        alert('Invalid file extension. Please use CSV or XLS/XLSX only.');
         return;
       }
       this.file = selectedFile;
@@ -33,7 +33,7 @@ export class UploadAiComponent {
 
   generateReport() {
     if (!this.file) {
-      alert('الرجاء اختيار ملف أولاً.');
+      alert('Please select a file first.');
       return;
     }
 
@@ -50,7 +50,7 @@ export class UploadAiComponent {
       },
       error: (err) => {
         console.error(err);
-        alert('حدث خطأ: ' + (err.error?.error || err.message));
+        alert('An error occurred: '+ (err.error?.error || err.message));
         this.loading = false;
       },
     });

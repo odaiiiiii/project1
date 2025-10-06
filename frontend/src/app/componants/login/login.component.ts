@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormsModule,NgForm } from '@angular/forms';
 import { Router } from '@angular/router';
 
 @Component({
@@ -17,11 +17,24 @@ constructor(private router:Router){}
     password: ''
   };
 
-  onSubmit(form: any) {
-    if (form.valid) {
-      console.log('Form Submitted!', this.user);
-    } else {
+  // onSubmit(form: any) {
+  //   if (form.valid) {
+  //     console.log('Form Submitted!', this.user);
+  //   } else {
+  //     console.log('Form is invalid');
+  //   }
+  // }
+
+  onSubmit(form: NgForm) {
+    if (!form.valid) {
       console.log('Form is invalid');
+      return;
+    }
+
+    if (this.user.email === 'user@example.com' && this.user.password === '123456') {
+      this.router.navigate(['/upload']);
+    } else {
+      alert('Invalid email or password!');
     }
   }
 
