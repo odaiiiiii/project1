@@ -208,3 +208,13 @@ input {
   margin-bottom: 5px;
 }
 
+.register-link {
+  color: #007bff;
+  text-decoration: underline;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.register-link:hover {
+  color: #0056b3;         
+}
