@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-login',
@@ -9,6 +10,8 @@ import { FormsModule } from '@angular/forms';
   styleUrl: './login.component.css'
 })
 export class LoginComponent {
+constructor(private router:Router){}
+
   user = {
     email: '',
     password: ''
@@ -21,4 +24,10 @@ export class LoginComponent {
       console.log('Form is invalid');
     }
   }
+
+
+  goToRegister() {
+    this.router.navigate(['/register']);
+  }
 }
+
