@@ -1,1 +1,40 @@
-<p>register works!</p>
+<div class="container right-panel-active">
+  <div class="form-container sign-up-container">
+    <form #signUpForm="ngForm" (ngSubmit)="onSubmit(signUpForm)">
+      <h1>Create Account</h1>
+
+      <!-- Name -->
+      <input type="text" placeholder="Name" name="name" [(ngModel)]="user.name" required />
+      <div *ngIf="signUpForm.submitted && !user.name" style="color:red; font-size:12px">
+        Name is required
+      </div>
+
+      <!-- Email -->
+      <input type="email" placeholder="Email" name="email" [(ngModel)]="user.email" required email />
+      <div *ngIf="signUpForm.submitted && !user.email" style="color:red; font-size:12px">
+        Email is required
+      </div>
+
+      <!-- Password -->
+      <input type="password" placeholder="Password" name="password" [(ngModel)]="user.password" required
+        minlength="6" />
+      <div *ngIf="signUpForm.submitted && (user.password?.length || 0) < 6" style="color:red; font-size:12px">
+        Password must be at least 6 characters
+      </div>
+
+
+      <button type="submit">Sign Up</button>
+    </form>
+  </div>
+
+  <!-- Overlay (optional visual effect) -->
+  <div class="overlay-container">
+    <div class="overlay">
+      <div class="overlay-panel overlay-left">
+        <h1>Welcome Back!</h1>
+        <p>To keep connected with us please login with your personal info</p>
+        <button class="ghost" id="signIn">Sign In</button>
+      </div>
+    </div>
+  </div>
+</div>
