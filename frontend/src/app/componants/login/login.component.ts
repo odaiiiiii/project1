@@ -17,14 +17,6 @@ constructor(private router:Router){}
     password: ''
   };
 
-  // onSubmit(form: any) {
-  //   if (form.valid) {
-  //     console.log('Form Submitted!', this.user);
-  //   } else {
-  //     console.log('Form is invalid');
-  //   }
-  // }
-
   onSubmit(form: NgForm) {
     if (!form.valid) {
       console.log('Form is invalid');
