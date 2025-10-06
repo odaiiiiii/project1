@@ -6,13 +6,17 @@
   margin: 12px auto;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
   font-family: Arial, sans-serif;
-  direction: rtl;
+  direction:rtl;
+  background-color: #7fa0bc;;
+  margin-top: 48px;
 }
 
 label {
   display: block;
   margin-bottom: 6px;
   font-weight: 600;
+  text-align: left;
+  font-size: 20px;
 }
 
 input[type="file"] {
@@ -20,14 +24,29 @@ input[type="file"] {
 }
 
 textarea {
-  width: 100%;
+  width: 92%;
   height: 120px;
-  padding: 8px;
-  border-radius: 6px;
-  border: 1px solid #ddd;
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+  outline: none;
   resize: vertical;
+  background: #fff;
+  color: #333;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 14px;
+  position: relative;
+  box-shadow: 0 0 0 2px transparent;
+  transition: box-shadow 0.3s ease;
+  direction: ltr;
+  text-align: left;
+  margin-right: 24px;
 }
 
+textarea:focus {
+  animation: neonBorder 4s linear infinite;
+  box-shadow: 0 0 24px rgba(0, 119, 182, 0.6);
+}
 .buttons {
   margin-top: 12px;
 }
@@ -40,8 +59,9 @@ button {
 }
 
 .btn-primary {
-  background: #0b5ed7;
+  background: linear-gradient(to right, #0077b6, #FF416C);
   color: #fff;
+  margin-right: 648px
 }
 
 .btn-ghost {
@@ -62,5 +82,23 @@ hr {
 
 .small {
   font-size: 0.85rem;
-  color: #666;
+  color:#1c0404;
+  text-align: left;
+  margin-left: 20px;
+}
+
+h2 {
+  margin-right: 205px;
+  background: linear-gradient(to right, #0077b6, #FF416C);
+  display: inline-block;
+  color: white;
+  padding: 7px 36px;
+  border-radius: 11px;
+  margin-bottom: 38px;
+}
+
+.result{
+      text-align: left;
+      margin-left: 25px;
+      margin-bottom: -6px;
 }
