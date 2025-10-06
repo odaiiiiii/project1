@@ -22,9 +22,11 @@ const registerUser = async (req, res) => {
 
     await newUser.save();
 
-    res
-      .status(201)
-      .json({ message: "User registered successfully", user: newUser });
+    const { password: pwd, ...userWithoutPassword } = newUser._doc;
+    res.status(201).json({
+      message: "User registered successfully",
+      user: userWithoutPassword,
+    });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Server error", error: error.message });
