@@ -4,6 +4,7 @@ import { RegisterComponent } from './componants/register/register.component';
 
 export const routes: Routes = [
   { path: '', component: LoginComponent },
+  { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
   { path: '**',redirectTo:'' },
 
