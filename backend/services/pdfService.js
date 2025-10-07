@@ -14,6 +14,7 @@ function createPDF(reportText, filename) {
   doc.font("Times-Roman").fontSize(14).text(reportText, { align: "left" });
   doc.end();
 
+  // نرجع الرابط الذي يمكن للواجهة الأمامية الوصول إليه
   return `/uploads/reports/${filename}`;
 }
 

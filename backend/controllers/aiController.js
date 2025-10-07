@@ -1,4 +1,4 @@
- const fs = require("fs");
+const fs = require("fs");
 const path = require("path");
 const csv = require("csv-parser");
 const xlsx = require("xlsx");
@@ -36,22 +36,27 @@ exports.analyzeData = async (req, res) => {
       return res.status(400).json({ message: "File and prompt are required" });
     }
 
+    // قراءة أول 10 صفوف فقط للمعالجة
     const data = await readDataFile(file);
     const dataSummary = JSON.stringify(data.slice(0, 10), null, 2);
 
+    // توليد تقرير AI
     const reportText = await generateAIReport(prompt, dataSummary);
 
     const ext = path.extname(file.originalname);
     const baseName = path.basename(file.originalname, ext);
     const filename = `${baseName}.pdf`; 
-    const pdfPath = createPDF(reportText, filename);
 
+    // توليد PDF وحفظه في uploads/reports
+    const pdfUrl = createPDF(reportText, filename);
+
+    // حذف الملف الأصلي بعد المعالجة
     fs.unlinkSync(file.path);
 
     res.json({
       message: "Report generated successfully",
       reportText,
-      pdfUrl: pdfPath,
+      pdfUrl, // هذا الرابط صالح للواجهة الأمامية
     });
   } catch (error) {
     console.error(error);

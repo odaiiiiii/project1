@@ -1,12 +1,14 @@
 import { Component } from '@angular/core';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import { UploadAiService } from '../../services/upload-ai.service';
 
 @Component({
   selector: 'app-upload-ai',
+  standalone: true,
+  imports: [FormsModule, CommonModule],
   templateUrl: './upload-ai.component.html',
-  styleUrls: ['./upload-ai.component.css'],
-  imports:[FormsModule,HttpClientModule]
+  styleUrls: ['./upload-ai.component.css']
 })
 export class UploadAiComponent {
   file: File | null = null;
@@ -15,7 +17,7 @@ export class UploadAiComponent {
   pdfUrl: string | null = null;
   loading = false;
 
-  constructor(private http: HttpClient) {}
+  constructor(private uploadAiService: UploadAiService) {}
 
   onFileSelected(event: Event) {
     const input = event.target as HTMLInputElement;
@@ -24,7 +26,7 @@ export class UploadAiComponent {
       const allowedExtensions = ['csv', 'xls', 'xlsx'];
       const ext = selectedFile.name.split('.').pop()?.toLowerCase();
       if (!ext || !allowedExtensions.includes(ext)) {
-        alert('Invalid file extension. Please use CSV or XLS/XLSX only.');
+        alert('Invalid file type. Allowed: CSV, XLS, XLSX');
         return;
       }
       this.file = selectedFile;
@@ -38,22 +40,20 @@ export class UploadAiComponent {
     }
 
     this.loading = true;
-    const formData = new FormData();
-    formData.append('datafile', this.file);
-    formData.append('prompt', this.prompt);
 
-    this.http.post<any>('/api/generate', formData).subscribe({
-      next: (res) => {
-        this.report = res.report || '';
-        this.pdfUrl = res.pdfUrl || null;
-        this.loading = false;
-      },
-      error: (err) => {
-        console.error(err);
-        alert('An error occurred: '+ (err.error?.error || err.message));
-        this.loading = false;
-      },
-    });
+    this.uploadAiService.uploadFile(this.file, this.prompt)
+      .subscribe({
+        next: (res) => {
+          this.report = res.reportText || '';
+          this.pdfUrl = res.pdfUrl ? `http://localhost:3000${res.pdfUrl}` : null;
+          this.loading = false;
+        },
+        error: (err) => {
+          console.error(err);
+          alert('Error: ' + (err.error?.error || err.message));
+          this.loading = false;
+        }
+      });
   }
 
   downloadPdf() {

@@ -7,7 +7,7 @@ const authMiddleware = require("../middlewares/authMiddleware");
 const router = express.Router();
 const upload = multer({ dest: "uploads/" });
 
-router.post("/analyze",authMiddleware, upload.single("file"), analyzeData);
+router.post("/analyze", upload.single("file"), analyzeData);
 console.log(" AI Route loaded"); //done 
 
 
