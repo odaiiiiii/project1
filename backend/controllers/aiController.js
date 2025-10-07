@@ -3,7 +3,8 @@ const path = require("path");
 const csv = require("csv-parser");
 const xlsx = require("xlsx");
 const generateAIReport = require("../services/aiService");
-const createPDF = require("../services/pdfService");
+const PDFDocument = require("pdfkit");
+const File = require("../models/FileModel");
 
 function readDataFile(file) {
   return new Promise((resolve, reject) => {
@@ -36,28 +37,38 @@ exports.analyzeData = async (req, res) => {
       return res.status(400).json({ message: "File and prompt are required" });
     }
 
-    // قراءة أول 10 صفوف فقط للمعالجة
     const data = await readDataFile(file);
     const dataSummary = JSON.stringify(data.slice(0, 10), null, 2);
 
-    // توليد تقرير AI
     const reportText = await generateAIReport(prompt, dataSummary);
 
-    const ext = path.extname(file.originalname);
-    const baseName = path.basename(file.originalname, ext);
-    const filename = `${baseName}.pdf`; 
+    // توليد PDF وحفظه في Buffer
+    const doc = new PDFDocument();
+    let buffers = [];
+    doc.on("data", buffers.push.bind(buffers));
+    doc.on("end", async () => {
+      const pdfBuffer = Buffer.concat(buffers);
 
-    // توليد PDF وحفظه في uploads/reports
-    const pdfUrl = createPDF(reportText, filename);
+      // حفظ الملف في MongoDB
+      const newFile = new File({
+        user: req.user.id,
+        originalName: file.originalname,
+        filename: `${Date.now()}-${file.originalname}`,
+        pdfData: pdfBuffer,
+      });
+      await newFile.save();
 
-    // حذف الملف الأصلي بعد المعالجة
-    fs.unlinkSync(file.path);
+      // حذف الملف الأصلي من السيرفر
+      fs.unlinkSync(file.path);
 
-    res.json({
-      message: "Report generated successfully",
-      reportText,
-      pdfUrl, // هذا الرابط صالح للواجهة الأمامية
+      res.json({
+        message: "Report generated and saved successfully",
+        fileId: newFile._id,
+      });
     });
+
+    doc.font("Times-Roman").fontSize(14).text(reportText, { align: "left" });
+    doc.end();
   } catch (error) {
     console.error(error);
     res
