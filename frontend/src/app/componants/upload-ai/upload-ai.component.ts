@@ -2,13 +2,13 @@ import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { UploadAiService } from '../../services/upload-ai.service';
-
+import { Router } from '@angular/router';
 @Component({
   selector: 'app-upload-ai',
   standalone: true,
   imports: [FormsModule, CommonModule],
   templateUrl: './upload-ai.component.html',
-  styleUrls: ['./upload-ai.component.css']
+  styleUrls: ['./upload-ai.component.css'],
 })
 export class UploadAiComponent {
   file: File | null = null;
@@ -17,7 +17,10 @@ export class UploadAiComponent {
   pdfUrl: string | null = null;
   loading = false;
 
-  constructor(private uploadAiService: UploadAiService) {}
+  constructor(
+    private uploadAiService: UploadAiService,
+    private router: Router
+  ) {}
 
   onFileSelected(event: Event) {
     const input = event.target as HTMLInputElement;
@@ -41,23 +44,26 @@ export class UploadAiComponent {
 
     this.loading = true;
 
-    this.uploadAiService.uploadFile(this.file, this.prompt)
-      .subscribe({
-        next: (res) => {
-          this.report = res.reportText || '';
-          this.pdfUrl = res.pdfUrl ? `http://localhost:3000${res.pdfUrl}` : null;
-          this.loading = false;
-        },
-        error: (err) => {
-          console.error(err);
-          alert('Error: ' + (err.error?.error || err.message));
-          this.loading = false;
-        }
-      });
+    this.uploadAiService.uploadFile(this.file, this.prompt).subscribe({
+      next: (res) => {
+        this.report = res.reportText || '';
+        this.pdfUrl = res.pdfUrl ? `http://localhost:3000${res.pdfUrl}` : null;
+        this.loading = false;
+      },
+      error: (err) => {
+        console.error(err);
+        alert('Error: ' + (err.error?.error || err.message));
+        this.loading = false;
+      },
+    });
   }
 
   downloadPdf() {
     if (!this.pdfUrl) return;
     window.open(this.pdfUrl, '_blank');
+  }
+  logout() {
+    localStorage.removeItem('token'); // ← حذف التوكن
+    this.router.navigate(['/login']); // ← إعادة التوجيه إلى صفحة login
   }
 }
