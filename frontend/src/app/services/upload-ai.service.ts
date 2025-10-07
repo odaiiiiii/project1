@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 @Injectable({
@@ -11,11 +10,16 @@ export class UploadAiService {
 
   constructor(private http: HttpClient) {}
 
-  // رفع الملف + النص
   uploadFile(file: File, prompt: string): Observable<any> {
     const formData = new FormData();
     formData.append('file', file);
     formData.append('prompt', prompt);
-    return this.http.post(`${this.baseUrl}/analyze`, formData);
+
+    const token = localStorage.getItem('token');
+    const headers = token ? new HttpHeaders({
+      'Authorization': `Bearer ${token}`
+    }) : undefined;
+
+    return this.http.post(`${this.baseUrl}/analyze`, formData, { headers });
   }
 }
