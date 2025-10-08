@@ -41,22 +41,22 @@ router.get("/files", auth, async (req, res) => {
   }
 });
 
-// 🗑️ حذف ملف
-router.delete("/files/:id", auth, async (req, res) => {
-  try {
-    const file = await File.findById(req.params.id);
-    if (!file) return res.status(404).json({ message: "File not found" });
+// // 🗑️ حذف ملف
+// router.delete("/files/:id", auth, async (req, res) => {
+//   try {
+//     const file = await File.findById(req.params.id);
+//     if (!file) return res.status(404).json({ message: "File not found" });
 
-    if (file.user.toString() !== req.user.id) {
-      return res.status(403).json({ message: "Unauthorized" });
-    }
+//     if (file.user.toString() !== req.user.id) {
+//       return res.status(403).json({ message: "Unauthorized" });
+//     }
 
-    await file.remove();
-    res.json({ message: "File deleted successfully" });
-  } catch (err) {
-    res.status(500).json({ message: "Server error", error: err.message });
-  }
-});
+//     await file.remove();
+//     res.json({ message: "File deleted successfully" });
+//   } catch (err) {
+//     res.status(500).json({ message: "Server error", error: err.message });
+//   }
+// });
 
 console.log("✅ AI & File Routes loaded");
 

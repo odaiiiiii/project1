@@ -64,6 +64,7 @@ exports.analyzeData = async (req, res) => {
       res.json({
         message: "Report generated and saved successfully",
         fileId: newFile._id,
+        reportText: reportText,
       });
     });
 

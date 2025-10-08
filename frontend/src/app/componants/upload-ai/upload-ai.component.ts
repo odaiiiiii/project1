@@ -40,32 +40,49 @@ export class UploadAiComponent {
     this.isSidebarOpen = !this.isSidebarOpen;
   }
 
-  generateReport() {
-    if (!this.file) {
-      alert('Please select a file first.');
-      return;
-    }
-
-    this.loading = true;
-
-    this.uploadAiService.uploadFile(this.file, this.prompt).subscribe({
-      next: (res) => {
-        this.report = res.reportText || '';
-        this.pdfUrl = res.pdfUrl ? `http://localhost:3000${res.pdfUrl}` : null;
-        this.loading = false;
-      },
-      error: (err) => {
-        console.error(err);
-        alert('Error: ' + (err.error?.error || err.message));
-        this.loading = false;
-      },
-    });
+generateReport() {
+  if (!this.file) {
+    alert('Please select a file first.');
+    return;
   }
 
-  downloadPdf() {
-    if (!this.pdfUrl) return;
-    window.open(this.pdfUrl, '_blank');
-  }
+  this.loading = true;
+
+  this.uploadAiService.uploadFile(this.file, this.prompt).subscribe({
+    next: (res) => {
+      console.log('API response:', res);
+      this.report = res.reportText || res.message;
+      this.pdfUrl = res.fileId 
+        ? `http://localhost:3000/api/ai/files/${res.fileId}/download` 
+        : null;
+      this.loading = false;
+    },
+    error: (err) => {
+      console.error('API error:', err);
+      alert('Error: ' + (err.error?.error || err.message));
+      this.loading = false;
+    },
+  });
+}
+
+
+downloadPdf() {
+  if (!this.pdfUrl) return;
+
+  const token = localStorage.getItem('token');
+  this.uploadAiService.downloadFile(this.pdfUrl, token).subscribe({
+    next: (blob) => {
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'report.pdf';
+      a.click();
+      window.URL.revokeObjectURL(url);
+    },
+    error: (err) => console.error(err)
+  });
+}
+
   logout() {
     localStorage.removeItem('token');
     this.router.navigate(['/login']);
