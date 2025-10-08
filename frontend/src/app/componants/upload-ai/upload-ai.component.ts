@@ -1,8 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { UploadAiService } from '../../services/upload-ai.service';
 import { Router } from '@angular/router';
+
 @Component({
   selector: 'app-upload-ai',
   standalone: true,
@@ -10,8 +11,9 @@ import { Router } from '@angular/router';
   templateUrl: './upload-ai.component.html',
   styleUrls: ['./upload-ai.component.css'],
 })
-export class UploadAiComponent {
+export class UploadAiComponent implements OnInit {
   file: File | null = null;
+  files: any[] = []; // قائمة الملفات
   prompt: string = '';
   report: string = '';
   pdfUrl: string | null = null;
@@ -22,6 +24,18 @@ export class UploadAiComponent {
     private uploadAiService: UploadAiService,
     private router: Router
   ) {}
+
+  ngOnInit(): void {
+    const token = localStorage.getItem('token');
+    if (token) {
+      this.uploadAiService.getFiles(token).subscribe({
+        next: (res: any) => {
+          this.files = res;
+        },
+        error: (err: any) => console.error(err),
+      });
+    }
+  }
 
   onFileSelected(event: Event) {
     const input = event.target as HTMLInputElement;
@@ -36,55 +50,76 @@ export class UploadAiComponent {
       this.file = selectedFile;
     }
   }
+
   toggleSidebar() {
     this.isSidebarOpen = !this.isSidebarOpen;
   }
 
-generateReport() {
-  if (!this.file) {
-    alert('Please select a file first.');
-    return;
+  generateReport() {
+    if (!this.file) {
+      alert('Please select a file first.');
+      return;
+    }
+
+    this.loading = true;
+
+    this.uploadAiService.uploadFile(this.file, this.prompt).subscribe({
+      next: (res: any) => {
+        console.log('API response:', res);
+        this.report = res.reportText || res.message;
+        this.pdfUrl = res.fileId
+          ? `http://localhost:3000/api/ai/files/${res.fileId}/download`
+          : null;
+        this.loading = false;
+      },
+      error: (err: any) => {
+        console.error('API error:', err);
+        alert('Error: ' + (err.error?.error || err.message));
+        this.loading = false;
+      },
+    });
   }
 
-  this.loading = true;
+  downloadPdf() {
+    if (!this.pdfUrl) return;
 
-  this.uploadAiService.uploadFile(this.file, this.prompt).subscribe({
-    next: (res) => {
-      console.log('API response:', res);
-      this.report = res.reportText || res.message;
-      this.pdfUrl = res.fileId 
-        ? `http://localhost:3000/api/ai/files/${res.fileId}/download` 
-        : null;
-      this.loading = false;
-    },
-    error: (err) => {
-      console.error('API error:', err);
-      alert('Error: ' + (err.error?.error || err.message));
-      this.loading = false;
-    },
-  });
-}
-
-
-downloadPdf() {
-  if (!this.pdfUrl) return;
-
-  const token = localStorage.getItem('token');
-  this.uploadAiService.downloadFile(this.pdfUrl, token).subscribe({
-    next: (blob) => {
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'report.pdf';
-      a.click();
-      window.URL.revokeObjectURL(url);
-    },
-    error: (err) => console.error(err)
-  });
-}
+    const token = localStorage.getItem('token');
+    this.uploadAiService.downloadFile(this.pdfUrl, token).subscribe({
+      next: (blob: Blob) => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'report.pdf';
+        a.click();
+        window.URL.revokeObjectURL(url);
+      },
+      error: (err: any) => console.error(err),
+    });
+  }
 
   logout() {
     localStorage.removeItem('token');
     this.router.navigate(['/login']);
   }
+  // UploadAiComponent
+downloadFile(fileId: string) {
+  const token = localStorage.getItem('token');
+  if (!token) {
+    alert('No token found!');
+    return;
+  }
+
+  const url = `http://localhost:3000/api/ai/files/${fileId}/download`;
+  this.uploadAiService.downloadFile(url, token).subscribe({
+    next: (blob: Blob) => {
+      const a = document.createElement('a');
+      a.href = window.URL.createObjectURL(blob);
+      a.download = 'report.pdf'; // أو اسم الملف الأصلي إذا أردت
+      a.click();
+      window.URL.revokeObjectURL(a.href);
+    },
+    error: (err) => console.error(err)
+  });
+}
+
 }

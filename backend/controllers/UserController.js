@@ -22,7 +22,7 @@ const registerUser = async (req, res) => {
 
     await newUser.save();
 
-    const { password: pwd, ...userWithoutPassword } = newUser._doc;
+    const { password: pwd, ...userWithoutPassword } = newUser._doc; // يفصل كلمة المرور من الاستجابة عشان ما ترجع بالرد
     res.status(201).json({
       message: "User registered successfully",
       user: userWithoutPassword,
