@@ -1,13 +1,39 @@
-<div class="card">
-  <h2>Upload Data File + Generate AI Report</h2>
+<div class="container">
+  <div class="header">
+    <button class="menu-btn" (click)="toggleSidebar()">
+      ☰
+    </button>
 
-  <button (click)="logout()" style="margin-bottom: 20px;">Logout</button>
+    <h2>Upload Data File & Generate AI Report</h2>
+
+    <button class="cta" (click)="logout()">
+      <span>Logout</span>
+      <svg width="15px" height="10px" viewBox="0 0 13 10">
+        <path d="M1,5 L11,5"></path>
+        <polyline points="8 1 12 5 8 9"></polyline>
+      </svg>
+    </button>
+  </div>
+
+  <nav class="sidebar" [class.active]="isSidebarOpen">
+    <ul>
+      <li><a href="#">📄 file1.pdf</a></li>
+      <li><a href="#">📄 file2.pdf</a></li>
+      <li><a href="#">📄 file3.pdf</a></li>
+    </ul>
+  </nav>
+
+  <div class="overlay" *ngIf="isSidebarOpen" (click)="toggleSidebar()"></div>
+
+
+
+</div>
+<div class="test">
   <label>Select CSV or Excel File</label>
-  <input type="file" (change)="onFileSelected($event)" accept=".csv,.xls,.xlsx"
-    style=" font-weight: bold;margin-right: 703px;font-size: 14px;" />
+  <input type="file" (change)="onFileSelected($event)" accept=".csv,.xls,.xlsx" />
   <div class="small">Allowed: CSV, XLSX, XLS</div>
 
-  <label style="margin-top:40px; margin-bottom: 10px;margin-left: 22px;">AI Prompt / Context</label>
+  <label>AI Prompt / Context</label>
   <textarea [(ngModel)]="prompt" placeholder="Enter what you want the AI model to do..."></textarea>
 
   <div class="buttons">
@@ -22,9 +48,5 @@
   <hr />
 
   <h3 class="result">Result</h3>
-  <div id="resultArea">
-    <pre style="width: 92%; margin-right: 24px; direction: ltr;
-">{{ report || 'The result will appear here...' }}</pre>
-
-  </div>
+  <pre>{{ report || 'The result will appear here...' }}</pre>
 </div>

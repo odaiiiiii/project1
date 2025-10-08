@@ -16,6 +16,7 @@ export class UploadAiComponent {
   report: string = '';
   pdfUrl: string | null = null;
   loading = false;
+  isSidebarOpen = false;
 
   constructor(
     private uploadAiService: UploadAiService,
@@ -34,6 +35,9 @@ export class UploadAiComponent {
       }
       this.file = selectedFile;
     }
+  }
+  toggleSidebar() {
+    this.isSidebarOpen = !this.isSidebarOpen;
   }
 
   generateReport() {
@@ -63,7 +67,7 @@ export class UploadAiComponent {
     window.open(this.pdfUrl, '_blank');
   }
   logout() {
-    localStorage.removeItem('token'); // ← حذف التوكن
-    this.router.navigate(['/login']); // ← إعادة التوجيه إلى صفحة login
+    localStorage.removeItem('token');
+    this.router.navigate(['/login']);
   }
 }
