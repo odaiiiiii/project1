@@ -16,6 +16,6 @@ function createPDF(reportText, filename) {
 
   // نرجع الرابط الذي يمكن للواجهة الأمامية الوصول إليه
   return `/uploads/reports/${filename}`;
-}
+} 
 
 module.exports = createPDF;
