@@ -1,8 +1,6 @@
 <div class="container">
   <div class="header">
-    <button class="menu-btn" (click)="toggleSidebar()">
-      ☰
-    </button>
+    <button class="menu-btn" (click)="toggleSidebar()">☰</button>
 
     <h2>Upload Data File & Generate AI Report</h2>
 
@@ -15,30 +13,43 @@
     </button>
   </div>
 
+  <!-- Sidebar لعرض الملفات -->
   <nav class="sidebar" [class.active]="isSidebarOpen">
     <ul>
-      <li><a href="#">📄 file1.pdf</a></li>
-      <li><a href="#">📄 file2.pdf</a></li>
-      <li><a href="#">📄 file3.pdf</a></li>
+      <li *ngFor="let file of files">
+        {{ file.originalName }}
+        <button (click)="downloadFile(file._id)">Download PDF</button>
+      </li>
     </ul>
   </nav>
 
+  <!-- Overlay عند فتح Sidebar -->
   <div class="overlay" *ngIf="isSidebarOpen" (click)="toggleSidebar()"></div>
-
-
-
 </div>
+
+<!-- واجهة رفع الملفات وطلب AI -->
 <div class="test">
   <label>Select CSV or Excel File</label>
-  <input type="file" (change)="onFileSelected($event)" accept=".csv,.xls,.xlsx" />
+  <input
+    type="file"
+    (change)="onFileSelected($event)"
+    accept=".csv,.xls,.xlsx"
+  />
   <div class="small">Allowed: CSV, XLSX, XLS</div>
 
   <label>AI Prompt / Context</label>
-  <textarea [(ngModel)]="prompt" placeholder="Enter what you want the AI model to do..."></textarea>
+  <textarea
+    [(ngModel)]="prompt"
+    placeholder="Enter what you want the AI model to do..."
+  ></textarea>
 
   <div class="buttons">
-    <button class="btn-primary" (click)="generateReport()" [disabled]="loading || !file">
-      {{loading ? 'Processing...' : 'Generate'}}
+    <button
+      class="btn-primary"
+      (click)="generateReport()"
+      [disabled]="loading || !file"
+    >
+      {{ loading ? "Processing..." : "Generate" }}
     </button>
     <button class="btn-ghost" (click)="downloadPdf()" [disabled]="!pdfUrl">
       Download PDF
@@ -47,7 +58,6 @@
 
   <hr />
 
-<h3 class="result">Result</h3>
-<pre>{{ report || 'The result will appear here...' }}</pre>
-
+  <h3 class="result">Result</h3>
+  <pre>{{ report || "The result will appear here..." }}</pre>
 </div>

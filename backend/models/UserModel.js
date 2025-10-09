@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-// تعريف الـ Schema
+// Schema
 const userSchema = new mongoose.Schema({
   name: {
     type: String,
@@ -23,7 +23,6 @@ const userSchema = new mongoose.Schema({
   }
 });
 
-// إنشاء الـ Model
 const User = mongoose.model('User', userSchema);
 
 module.exports = User;

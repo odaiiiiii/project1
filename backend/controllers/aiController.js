@@ -6,6 +6,7 @@ const generateAIReport = require("../services/aiService");
 const PDFDocument = require("pdfkit");
 const File = require("../models/FileModel");
 
+// read CSV or Excel file and return data as JSON
 function readDataFile(file) {
   return new Promise((resolve, reject) => {
     const ext = path.extname(file.originalname).toLowerCase();
@@ -28,6 +29,7 @@ function readDataFile(file) {
   });
 }
 
+// analyze data and generate PDF report
 exports.analyzeData = async (req, res) => {
   try {
     const file = req.file;
@@ -39,17 +41,16 @@ exports.analyzeData = async (req, res) => {
 
     const data = await readDataFile(file);
     const dataSummary = JSON.stringify(data.slice(0, 10), null, 2);
-
     const reportText = await generateAIReport(prompt, dataSummary);
 
-    // توليد PDF وحفظه في Buffer
+    // create PDF
     const doc = new PDFDocument();
     let buffers = [];
     doc.on("data", buffers.push.bind(buffers));
     doc.on("end", async () => {
       const pdfBuffer = Buffer.concat(buffers);
 
-      // حفظ الملف في MongoDB
+      // save PDF to database
       const newFile = new File({
         user: req.user.id,
         originalName: file.originalname,
@@ -58,7 +59,7 @@ exports.analyzeData = async (req, res) => {
       });
       await newFile.save();
 
-      // حذف الملف الأصلي من السيرفر
+      // delete uploaded file
       fs.unlinkSync(file.path);
 
       res.json({
@@ -75,5 +76,53 @@ exports.analyzeData = async (req, res) => {
     res
       .status(500)
       .json({ message: "Error generating report", error: error.toString() });
+  }
+};
+
+// download PDF file
+exports.downloadFile = async (req, res) => {
+  try {
+    const file = await File.findById(req.params.id);
+    if (!file) return res.status(404).json({ message: "File not found" });
+
+    if (file.user.toString() !== req.user.id) {
+      return res.status(403).json({ message: "Unauthorized" });
+    }
+
+    res.set({
+      "Content-Type": "application/pdf",
+      "Content-Disposition": `inline; filename="${file.originalName}.pdf"`,
+    });
+
+    res.send(file.pdfData);
+  } catch (err) {
+    res.status(500).json({ message: "Server error", error: err.message });
+  }
+};
+
+// get all user files (without PDF data)
+exports.getUserFiles = async (req, res) => {
+  try {
+    const files = await File.find({ user: req.user.id }).select("-pdfData");
+    res.json(files);
+  } catch (err) {
+    res.status(500).json({ message: "Server error", error: err.message });
+  }
+};
+
+// delete PDF file
+exports.deleteFile = async (req, res) => {
+  try {
+    const file = await File.findById(req.params.id);
+    if (!file) return res.status(404).json({ message: "File not found" });
+
+    if (file.user.toString() !== req.user.id) {
+      return res.status(403).json({ message: "Unauthorized" });
+    }
+
+    await file.deleteOne();
+    res.json({ message: "File deleted successfully" });
+  } catch (err) {
+    res.status(500).json({ message: "Server error", error: err.message });
   }
 };

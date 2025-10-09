@@ -22,9 +22,17 @@ export class UploadAiService {
     return this.http.post(this.apiUrl, formData, { headers });
   }
 
+  // جلب قائمة الملفات
+  getFiles(token: string): Observable<any> {
+    const headers = new HttpHeaders({ Authorization: `Bearer ${token}` });
+    return this.http.get('http://localhost:3000/api/ai/files', { headers });
+  }
+
   // تحميل الملف (PDF)
   downloadFile(url: string, token: string | null): Observable<Blob> {
     const headers = token ? new HttpHeaders({ Authorization: `Bearer ${token}` }) : undefined;
     return this.http.get(url, { headers, responseType: 'blob' });
   }
+
+  
 }
