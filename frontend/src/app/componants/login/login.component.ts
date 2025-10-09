@@ -6,7 +6,7 @@ import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-login',
-  standalone: true, // لأننا نستخدم standalone component
+  standalone: true,
   imports: [FormsModule, CommonModule],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.css']
@@ -19,7 +19,7 @@ export class LoginComponent {
   };
 
   constructor(
-    private authService: AuthService,   // ✅ حقن الخدمة
+    private authService: AuthService,
     private router: Router
   ) {}
 
@@ -29,15 +29,12 @@ export class LoginComponent {
       return;
     }
 
-    // ✅ استدعاء API backend
     this.authService.login(this.user.email, this.user.password).subscribe({
       next: (res) => {
         console.log('✅ Login success:', res);
 
-        // 🟡 مثلاً: خزن التوكن في LocalStorage
         localStorage.setItem('token', res.token);
 
-        // 🟢 بعد تسجيل الدخول بنجاح، وجّهه إلى صفحة أخرى
         this.router.navigate(['/upload']);
       },
       error: (err) => {

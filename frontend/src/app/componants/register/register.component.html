@@ -1,6 +1,19 @@
 <div class="container right-panel-active">
-  <!-- Sign Up Form -->
+
   <div class="form-container sign-up-container">
+
+
+    <div *ngIf="errorMessage" class="alert alert-error">
+  {{ errorMessage }}
+  <button type="button" class="close-btn" (click)="errorMessage = null">×</button>
+</div>
+
+<div *ngIf="successMessage" class="alert alert-success">
+  <span>✅</span>
+  {{ successMessage }}
+  <button type="button" class="close-btn" (click)="successMessage = null">×</button>
+</div>
+
     <form #signUpForm="ngForm" (ngSubmit)="onSubmit(signUpForm)">
       <h1 class="title">Create Account</h1>
 
@@ -24,7 +37,6 @@
     </form>
   </div>
 
-  <!-- Overlay -->
   <div class="overlay-container">
     <div class="overlay">
       <div class="overlay-panel overlay-left">

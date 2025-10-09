@@ -13,9 +13,7 @@ body {
 body {
   display: flex;
   justify-content: center;
-  /* توسيط أفقي */
   align-items: center;
-  /* توسيط عمودي */
   background: #f6f5f7;
   font-family: 'Montserrat', sans-serif;
   height: 100vh;
@@ -235,7 +233,6 @@ input {
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-  /* for Firefox */
   font-weight: bold;
 
 }
