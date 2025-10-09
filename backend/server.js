@@ -8,27 +8,23 @@ const aiRoutes = require('./routes/aiRoute');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// الاتصال بقاعدة البيانات
+// connect to database
 connectDB();
 
-
-
-// تفعيل CORS
+// cors settings
 app.use(cors({
-  origin: '*', // يسمح لأي دومين بالوصول
+  origin: 'http://localhost:4200', // accept requests from any origin
   credentials: true
 }));
 
-// تفعيل قراءة JSON
 app.use(express.json());
 
-// جعل مجلد uploads متاح للواجهة الأمامية
 app.use("/uploads", express.static("uploads"));
 
-//  المسارات
+//  Routes
 app.use('/api/users', userRoutes);
 console.log(" Loading AI Routes...");
 app.use('/api/ai', aiRoutes);
 
-//  بدء السيرفر
+//  start server 
 app.listen(PORT, () => console.log(`🚀 Server running on http://localhost:${PORT}`));

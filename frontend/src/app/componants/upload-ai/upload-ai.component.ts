@@ -96,6 +96,16 @@ export class UploadAiComponent implements OnInit {
     });
   }
 
+  deleteFile(fileId: string) {
+  if (!confirm('Are you sure you want to delete this file?')) return;
+
+  this.uploadAiService.deleteFile(fileId).subscribe({
+    next: () => {
+      this.files = this.files.filter(f => f._id !== fileId);
+    },
+    error: (err) => console.error(err),
+  });
+}
   logout() {
     localStorage.removeItem('token');
     this.router.navigate(['/login']);
@@ -108,6 +118,7 @@ export class UploadAiComponent implements OnInit {
       return;
     }
 
+    
     const url = `http://localhost:3000/api/ai/files/${fileId}/download`;
     this.uploadAiService.downloadFile(url, token).subscribe({
       next: (blob: Blob) => {

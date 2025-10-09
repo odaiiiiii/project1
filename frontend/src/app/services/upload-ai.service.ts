@@ -34,5 +34,13 @@ export class UploadAiService {
     return this.http.get(url, { headers, responseType: 'blob' });
   }
 
+deleteFile(fileId: string) {
+  const token = localStorage.getItem('token');
+  const headers = token ? new HttpHeaders({ Authorization: `Bearer ${token}` }) : undefined;
+  return this.http.delete(`http://localhost:3000/api/ai/files/${fileId}`, { headers });
+}
+
+
+
   
 }
