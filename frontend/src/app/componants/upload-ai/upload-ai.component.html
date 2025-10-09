@@ -17,11 +17,11 @@
     </button>
   </div>
 
-  <!-- ===== SIDEBAR: Displays list of uploaded files ===== -->
+
   <nav class="sidebar" [class.active]="isSidebarOpen">
     <ul>
       <li *ngFor="let file of files">
-        <!-- Show file name (with ellipsis if too long) -->
+
         <span title="{{ file.originalName }}">{{ file.originalName }}</span>
 
         <!-- Download button (icon only) -->
