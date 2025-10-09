@@ -83,6 +83,8 @@ body {
 
 .sidebar.active {
   left: 0;
+    width: 350px;
+
 }
 
 .sidebar ul {
@@ -128,20 +130,21 @@ body {
 }
 
 /* ===== DOWNLOAD ICON BUTTON ===== */
-.download-btn {
+.download-btn ,.delete-btn {
   background: none;
   border: none;
   cursor: pointer;
   padding: 6px;
+  margin: 0px 5px;
   border-radius: 6px;
   transition: background 0.2s, transform 0.2s;
 }
 
-.download-btn:hover {
+.download-btn:hover ,.delete-btn:hover{
   transform: scale(1.1);
 }
 
-.download-btn svg {
+.download-btn svg ,.delete-btn svg{
   vertical-align: middle;
 }
 

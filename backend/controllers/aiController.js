@@ -24,6 +24,7 @@ function readDataFile(file) {
       const rows = xlsx.utils.sheet_to_json(sheet);
       resolve(rows);
     } else {
+      fs.unlinkSync(file.path);
       reject(`Unsupported file type: ${ext}`);
     }
   });
