@@ -102,24 +102,23 @@ export class UploadAiComponent implements OnInit {
     this.router.navigate(['/login']);
   }
   // UploadAiComponent
-downloadFile(fileId: string) {
-  const token = localStorage.getItem('token');
-  if (!token) {
-    alert('No token found!');
-    return;
+  downloadFile(fileId: string) {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      alert('No token found!');
+      return;
+    }
+
+    const url = `http://localhost:3000/api/ai/files/${fileId}/download`;
+    this.uploadAiService.downloadFile(url, token).subscribe({
+      next: (blob: Blob) => {
+        const a = document.createElement('a');
+        a.href = window.URL.createObjectURL(blob);
+        a.download = 'report.pdf'; // أو اسم الملف الأصلي إذا أردت
+        a.click();
+        window.URL.revokeObjectURL(a.href);
+      },
+      error: (err) => console.error(err),
+    });
   }
-
-  const url = `http://localhost:3000/api/ai/files/${fileId}/download`;
-  this.uploadAiService.downloadFile(url, token).subscribe({
-    next: (blob: Blob) => {
-      const a = document.createElement('a');
-      a.href = window.URL.createObjectURL(blob);
-      a.download = 'report.pdf'; // أو اسم الملف الأصلي إذا أردت
-      a.click();
-      window.URL.revokeObjectURL(a.href);
-    },
-    error: (err) => console.error(err)
-  });
-}
-
 }

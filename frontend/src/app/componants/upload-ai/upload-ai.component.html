@@ -1,9 +1,13 @@
 <div class="container">
+  <!-- ===== HEADER SECTION ===== -->
   <div class="header">
+    <!-- Sidebar toggle (menu) button -->
     <button class="menu-btn" (click)="toggleSidebar()">☰</button>
 
+    <!-- Page title -->
     <h2>Upload Data File & Generate AI Report</h2>
 
+    <!-- Logout button -->
     <button class="cta" (click)="logout()">
       <span>Logout</span>
       <svg width="15px" height="10px" viewBox="0 0 13 10">
@@ -13,42 +17,48 @@
     </button>
   </div>
 
-  <!-- Sidebar لعرض الملفات -->
+  <!-- ===== SIDEBAR: Displays list of uploaded files ===== -->
   <nav class="sidebar" [class.active]="isSidebarOpen">
     <ul>
       <li *ngFor="let file of files">
-        {{ file.originalName }}
-        <button (click)="downloadFile(file._id)">Download PDF</button>
+        <!-- Show file name (with ellipsis if too long) -->
+        <span title="{{ file.originalName }}">{{ file.originalName }}</span>
+
+        <!-- Download button (icon only) -->
+        <button class="download-btn" (click)="downloadFile(file._id)" title="Download PDF">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none"
+            stroke="#0077b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+        </button>
       </li>
+
     </ul>
   </nav>
 
-  <!-- Overlay عند فتح Sidebar -->
+
+
+
+  <!-- Overlay (appears when sidebar is open) -->
   <div class="overlay" *ngIf="isSidebarOpen" (click)="toggleSidebar()"></div>
 </div>
 
-<!-- واجهة رفع الملفات وطلب AI -->
-<div class="test">
+<!-- ===== MAIN CONTENT: Upload and AI interaction area ===== -->
+<div class="card">
+  <!-- File input -->
   <label>Select CSV or Excel File</label>
-  <input
-    type="file"
-    (change)="onFileSelected($event)"
-    accept=".csv,.xls,.xlsx"
-  />
+  <input type="file" (change)="onFileSelected($event)" accept=".csv,.xls,.xlsx" />
   <div class="small">Allowed: CSV, XLSX, XLS</div>
 
+  <!-- AI prompt input -->
   <label>AI Prompt / Context</label>
-  <textarea
-    [(ngModel)]="prompt"
-    placeholder="Enter what you want the AI model to do..."
-  ></textarea>
+  <textarea [(ngModel)]="prompt" placeholder="Enter what you want the AI model to do..."></textarea>
 
+  <!-- Buttons -->
   <div class="buttons">
-    <button
-      class="btn-primary"
-      (click)="generateReport()"
-      [disabled]="loading || !file"
-    >
+    <button class="btn-primary" (click)="generateReport()" [disabled]="loading || !file">
       {{ loading ? "Processing..." : "Generate" }}
     </button>
     <button class="btn-ghost" (click)="downloadPdf()" [disabled]="!pdfUrl">
@@ -58,6 +68,7 @@
 
   <hr />
 
+  <!-- Output result -->
   <h3 class="result">Result</h3>
   <pre>{{ report || "The result will appear here..." }}</pre>
 </div>

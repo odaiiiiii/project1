@@ -1,6 +1,6 @@
 // files.component.ts
 import { Component, OnInit } from '@angular/core';
-import { FileService } from '../../services/file.service'
+import { FileService } from '../../services/file.service';
 @Component({
   selector: 'app-files',
   templateUrl: './files.component.html',
