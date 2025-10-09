@@ -6,7 +6,7 @@
       <input type="email" name="email" #email="ngModel" placeholder="Email" [(ngModel)]="user.email" required email />
 
       <div *ngIf="
-          email.invalid && (email.dirty || email.touched || loginForm.submitted)
+          email.invalid &&  loginForm.submitted
         " class="error">
         Email is required
       </div>
@@ -14,15 +14,14 @@
       <input type="password" name="password" #password="ngModel" placeholder="Password" [(ngModel)]="user.password"
         required minlength="6" />
 
-      <div *ngIf="password.errors?.['required'] && (password.touched || loginForm.submitted)" class="error">
+      <div *ngIf="password.errors?.['required'] &&  loginForm.submitted" class="error">
         Password is required
       </div>
 
-      <div *ngIf="password.errors?.['minlength'] && (password.touched || loginForm.submitted)" class="error">
+      <div *ngIf="password.errors?.['minlength'] &&  loginForm.submitted" class="error">
         Password must be at least 6 characters
       </div>
 
-      <a href="#">Forgot your password?</a>
 
       <button type="submit">Sign In</button>
       <p class="register-link" (click)="goToRegister()">Create a new account</p>

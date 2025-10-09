@@ -13,7 +13,7 @@ import { Router } from '@angular/router';
 })
 export class UploadAiComponent implements OnInit {
   file: File | null = null;
-  files: any[] = []; // قائمة الملفات
+  files: any[] = [];
   prompt: string = '';
   report: string = '';
   pdfUrl: string | null = null;
@@ -57,7 +57,6 @@ export class UploadAiComponent implements OnInit {
 
   generateReport() {
     if (!this.file) {
-      alert('Please select a file first.');
       return;
     }
 
