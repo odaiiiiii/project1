@@ -3,7 +3,6 @@ import { inject } from '@angular/core';
 
 export const authGuard: CanActivateFn = (route, state) => {
   const router = inject(Router);
-  console.log('AuthGuard called'); // ← اختبار: يجب أن يظهر عند محاولة الدخول
   const token = localStorage.getItem('token');
 
   if (!token) {

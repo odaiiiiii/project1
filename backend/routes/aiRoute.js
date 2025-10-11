@@ -14,5 +14,4 @@ router.get("/files", auth, aiController.getUserFiles);
 
 router.delete("/files/:id", auth, aiController.deleteFile);
 
-console.log("✅ AI & File Routes loaded");
 module.exports = router;
