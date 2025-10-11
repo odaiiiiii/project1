@@ -57,6 +57,26 @@
   </nav>
 
 
+  <nav class="sidebar" [class.active]="isSidebarOpen">
+    <ul>
+      <li *ngFor="let file of files">
+
+        <span title="{{ file.originalName }}">{{ file.originalName }}</span>
+
+        <!-- Download button (icon only) -->
+        <button class="download-btn" (click)="downloadFile(file._id)" title="Download PDF">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none"
+            stroke="#0077b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+        </button>
+      </li>
+
+    </ul>
+  </nav>
+
 
 
 
