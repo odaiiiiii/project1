@@ -16,6 +16,7 @@ export class LoginComponent {
     email: '',
     password: '',
   };
+  loginError = false;
 
   constructor(private authService: AuthService, private router: Router) {}
 
@@ -31,7 +32,7 @@ export class LoginComponent {
         this.router.navigate(['/upload']);
       },
       error: (err) => {
-        alert('Invalid email or password!');
+        this.loginError = true;
       },
     });
   }

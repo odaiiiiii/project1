@@ -19,6 +19,7 @@ export class UploadAiComponent implements OnInit {
   pdfUrl: string | null = null;
   loading = false;
   isSidebarOpen = false;
+  searchTerm: string = '';
 
   constructor(
     private uploadAiService: UploadAiService,
@@ -35,6 +36,11 @@ export class UploadAiComponent implements OnInit {
         error: (err: any) => console.error(err),
       });
     }
+  }
+  get filteredFiles() {
+    return this.files.filter((file) =>
+      file.originalName.toLowerCase().includes(this.searchTerm.toLowerCase())
+    );
   }
 
   onFileSelected(event: Event) {
@@ -56,7 +62,8 @@ export class UploadAiComponent implements OnInit {
   }
 
   generateReport() {
-    if (!this.file) {
+    if (!this.file || !this.prompt.trim()) {
+      alert('Please select a file and enter a prompt first.');
       return;
     }
 
@@ -64,12 +71,20 @@ export class UploadAiComponent implements OnInit {
 
     this.uploadAiService.uploadFile(this.file, this.prompt).subscribe({
       next: (res: any) => {
-        console.log('API response:', res);
         this.report = res.reportText || res.message;
         this.pdfUrl = res.fileId
           ? `http://localhost:3000/api/ai/files/${res.fileId}/download`
           : null;
         this.loading = false;
+
+        if (res.fileId && this.file) {
+          const newFile = {
+            _id: res.fileId,
+            originalName: this.file.name,
+            createdAt: new Date().toISOString(),
+          };
+          this.files.push(newFile);
+        }
       },
       error: (err: any) => {
         console.error('API error:', err);
@@ -97,34 +112,32 @@ export class UploadAiComponent implements OnInit {
   }
 
   deleteFile(fileId: string) {
-  if (!confirm('Are you sure you want to delete this file?')) return;
+    if (!confirm('Are you sure you want to delete this file?')) return;
 
-  this.uploadAiService.deleteFile(fileId).subscribe({
-    next: () => {
-      this.files = this.files.filter(f => f._id !== fileId);
-    },
-    error: (err) => console.error(err),
-  });
-}
+    this.uploadAiService.deleteFile(fileId).subscribe({
+      next: () => {
+        this.files = this.files.filter((f) => f._id !== fileId);
+      },
+      error: (err) => console.error(err),
+    });
+  }
   logout() {
     localStorage.removeItem('token');
     this.router.navigate(['/login']);
   }
-  // UploadAiComponent
+
   downloadFile(fileId: string) {
     const token = localStorage.getItem('token');
     if (!token) {
-      alert('No token found!');
       return;
     }
 
-    
     const url = `http://localhost:3000/api/ai/files/${fileId}/download`;
     this.uploadAiService.downloadFile(url, token).subscribe({
       next: (blob: Blob) => {
         const a = document.createElement('a');
         a.href = window.URL.createObjectURL(blob);
-        a.download = 'report.pdf'; // أو اسم الملف الأصلي إذا أردت
+        a.download = 'report.pdf';
         a.click();
         window.URL.revokeObjectURL(a.href);
       },

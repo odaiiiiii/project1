@@ -22,6 +22,10 @@
         Password must be at least 6 characters
       </div>
 
+      <div *ngIf="loginError" class="alert-error">
+        Invalid email or password!
+      </div>
+
 
       <button type="submit">Sign In</button>
       <p class="register-link" (click)="goToRegister()">Create a new account</p>

@@ -6,14 +6,10 @@ import { authGuard } from './Guard/auth.guard';
 import { guestGuard } from './Guard/guest.guard';
 
 export const routes: Routes = [
-  {
-    path: '',
-    redirectTo: 'login',
-    pathMatch: 'full',
-  },
+
+  { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: 'login', component: LoginComponent, canActivate: [guestGuard] },
   { path: 'register', component: RegisterComponent, canActivate: [guestGuard] },
   { path: 'upload', component: UploadAiComponent, canActivate: [authGuard] },
-
   { path: '**', redirectTo: '' },
 ];
