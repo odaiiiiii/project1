@@ -308,3 +308,70 @@ pre {
 pre:hover {
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
 }
+
+
+
+/* file actions container */
+.file-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* common button reset */
+.file-actions button {
+  background: transparent;
+  border: none;
+  padding: 6px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease, transform 0.06s ease;
+}
+
+/* hover effect */
+.file-actions button:hover {
+  background: rgba(0,0,0,0.05);
+  transform: translateY(-1px);
+}
+
+/* view button (green-ish) */
+.view-btn svg {
+  stroke: #0b8457;
+}
+.view-btn:hover svg {
+  stroke: #06643f;
+}
+
+/* download button (blue) */
+.download-btn svg {
+  stroke: #0077b6;
+}
+.download-btn:hover svg {
+  stroke: #005f91;
+}
+
+/* delete button (red) */
+.delete-btn svg {
+  stroke: #d00000;
+}
+.delete-btn:hover svg {
+  stroke: #a30000;
+}
+
+/* small touch target */
+.file-actions button {
+  min-width: 36px;
+  min-height: 36px;
+}
+
+/* if you want smaller icons on small screens (optional) */
+@media (max-width: 520px) {
+  .file-actions button {
+    padding: 4px;
+    min-width: 32px;
+    min-height: 32px;
+  }
+}
