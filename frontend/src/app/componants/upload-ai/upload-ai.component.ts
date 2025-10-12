@@ -4,6 +4,13 @@ import { CommonModule } from '@angular/common';
 import { UploadAiService } from '../../services/upload-ai.service';
 import { Router } from '@angular/router';
 
+interface UploadedFile {
+  _id: string;
+  originalName: string;
+  createdAt?: string;
+  // إذا السيرفر يرجع حقول إضافية ضيفيها هنا حسب الحاجة
+}
+
 @Component({
   selector: 'app-upload-ai',
   standalone: true,
@@ -13,7 +20,7 @@ import { Router } from '@angular/router';
 })
 export class UploadAiComponent implements OnInit {
   file: File | null = null;
-  files: any[] = [];
+  files: UploadedFile[] = [];             // << تم تعديل النوع هنا
   prompt: string = '';
   report: string = '';
   pdfUrl: string | null = null;
@@ -31,20 +38,25 @@ export class UploadAiComponent implements OnInit {
     if (token) {
       this.uploadAiService.getFiles(token).subscribe({
         next: (res: any) => {
-          this.files = res;
+          // نتوقع مصفوفة من الكائنات المشابهة للـ UploadedFile
+          this.files = res as UploadedFile[];
         },
         error: (err: any) => console.error(err),
       });
     }
   }
+
   get filteredFiles() {
+    const term = (this.searchTerm ?? '').toLowerCase();
     return this.files.filter((file) =>
-      file.originalName.toLowerCase().includes(this.searchTerm.toLowerCase())
+      (file.originalName ?? '').toLowerCase().includes(term)
     );
   }
 
   onFileSelected(event: Event) {
-    const input = event.target as HTMLInputElement;
+    const input = event.target as HTMLInputElement | null;
+    if (!input) return;
+
     if (input.files && input.files.length > 0) {
       const selectedFile = input.files[0];
       const allowedExtensions = ['csv', 'xls', 'xlsx'];
@@ -78,7 +90,7 @@ export class UploadAiComponent implements OnInit {
         this.loading = false;
 
         if (res.fileId && this.file) {
-          const newFile = {
+          const newFile: UploadedFile = {
             _id: res.fileId,
             originalName: this.file.name,
             createdAt: new Date().toISOString(),
@@ -105,7 +117,7 @@ export class UploadAiComponent implements OnInit {
         a.href = url;
         a.download = 'report.pdf';
         a.click();
-        window.URL.revokeObjectURL(url);
+        setTimeout(() => window.URL.revokeObjectURL(url), 10000);
       },
       error: (err: any) => console.error(err),
     });
@@ -121,6 +133,7 @@ export class UploadAiComponent implements OnInit {
       error: (err) => console.error(err),
     });
   }
+
   logout() {
     localStorage.removeItem('token');
     this.router.navigate(['/login']);
@@ -135,13 +148,40 @@ export class UploadAiComponent implements OnInit {
     const url = `http://localhost:3000/api/ai/files/${fileId}/download`;
     this.uploadAiService.downloadFile(url, token).subscribe({
       next: (blob: Blob) => {
+        const objectUrl = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.href = window.URL.createObjectURL(blob);
+        a.href = objectUrl;
         a.download = 'report.pdf';
         a.click();
-        window.URL.revokeObjectURL(a.href);
+        setTimeout(() => window.URL.revokeObjectURL(objectUrl), 10000);
       },
       error: (err) => console.error(err),
+    });
+  }
+
+  // === NEW: open file in a new tab (view) ===
+  viewFile(fileId: string) {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      alert('Please login to view the file.');
+      return;
+    }
+
+    const url = `http://localhost:3000/api/ai/files/${fileId}/download`;
+    this.uploadAiService.downloadFile(url, token).subscribe({
+      next: (blob: Blob) => {
+        const objectUrl = window.URL.createObjectURL(blob);
+        const win = window.open(objectUrl, '_blank');
+        if (!win) {
+          // إذا تم حظر الـ popup نفّذي فتح الرابط في نفس النافذة كبديل
+          window.location.href = objectUrl;
+        }
+        setTimeout(() => window.URL.revokeObjectURL(objectUrl), 15000);
+      },
+      error: (err) => {
+        console.error('View file error:', err);
+        alert('Cannot open file.');
+      },
     });
   }
 }
