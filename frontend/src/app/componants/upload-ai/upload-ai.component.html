@@ -74,6 +74,9 @@
   <!-- File input -->
   <label>Select CSV or Excel File</label>
   <input type="file" (change)="onFileSelected($event)" accept=".csv,.xls,.xlsx" />
+  <div *ngIf="alertMessage" class="custom-alert">
+    {{ alertMessage }}
+  </div>
   <div class="small">Allowed: CSV, XLSX</div>
 
   <!-- AI prompt input -->
@@ -94,6 +97,6 @@
   <hr />
 
   <!-- Output result -->
-  <h3 class="result">AI Reprot</h3>
+  <h3 class="result">AI Report</h3>
   <pre>{{ report || "The result will appear here..." }}</pre>
 </div>

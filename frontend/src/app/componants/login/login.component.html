@@ -12,14 +12,14 @@
       </div>
 
       <input type="password" name="password" #password="ngModel" placeholder="Password" [(ngModel)]="user.password"
-        required minlength="6" />
+        required minlength="8" />
 
       <div *ngIf="password.errors?.['required'] &&  loginForm.submitted" class="error">
         Password is required
       </div>
 
       <div *ngIf="password.errors?.['minlength'] &&  loginForm.submitted" class="error">
-        Password must be at least 6 characters
+        Password must be at least 8 characters
       </div>
 
       <div *ngIf="loginError" class="alert-error">

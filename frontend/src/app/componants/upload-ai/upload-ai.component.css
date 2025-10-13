@@ -25,6 +25,7 @@ body {
   margin: 0;
   background: linear-gradient(to right, #0077b6, #ff416c);
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
   margin-left: 114px;
 }
@@ -333,7 +334,7 @@ pre:hover {
 
 /* hover effect */
 .file-actions button:hover {
-  background: rgba(0,0,0,0.05);
+  background: rgba(0, 0, 0, 0.05);
   transform: translateY(-1px);
 }
 
@@ -341,6 +342,7 @@ pre:hover {
 .view-btn svg {
   stroke: #0b8457;
 }
+
 .view-btn:hover svg {
   stroke: #06643f;
 }
@@ -349,6 +351,7 @@ pre:hover {
 .download-btn svg {
   stroke: #0077b6;
 }
+
 .download-btn:hover svg {
   stroke: #005f91;
 }
@@ -357,6 +360,7 @@ pre:hover {
 .delete-btn svg {
   stroke: #d00000;
 }
+
 .delete-btn:hover svg {
   stroke: #a30000;
 }
@@ -373,5 +377,45 @@ pre:hover {
     padding: 4px;
     min-width: 32px;
     min-height: 32px;
+  }
+}
+
+
+
+/* Alert */
+.custom-alert {
+  color: white;
+  font-size: 13px;
+  margin: 0;
+  padding: 12px 20px;
+  border: 1px solid red;
+  border-radius: 6px;
+  background-color: red;
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  animation: fadeInOut 4s forwards;
+  text-align: center;
+  min-width: 200px;
+}
+
+@keyframes fadeInOut {
+  0% {
+    opacity: 0;
+  }
+
+  10% {
+    opacity: 1;
+  }
+
+  90% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
   }
 }

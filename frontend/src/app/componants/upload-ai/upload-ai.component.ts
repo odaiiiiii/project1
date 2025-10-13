@@ -8,7 +8,6 @@ interface UploadedFile {
   _id: string;
   originalName: string;
   createdAt?: string;
-  // إذا السيرفر يرجع حقول إضافية ضيفيها هنا حسب الحاجة
 }
 
 @Component({
@@ -20,14 +19,14 @@ interface UploadedFile {
 })
 export class UploadAiComponent implements OnInit {
   file: File | null = null;
-  files: UploadedFile[] = [];             // << تم تعديل النوع هنا
+  files: UploadedFile[] = [];
   prompt: string = '';
   report: string = '';
   pdfUrl: string | null = null;
   loading = false;
   isSidebarOpen = false;
   searchTerm: string = '';
-
+  alertMessage: string = '';
   constructor(
     private uploadAiService: UploadAiService,
     private router: Router
@@ -38,7 +37,6 @@ export class UploadAiComponent implements OnInit {
     if (token) {
       this.uploadAiService.getFiles(token).subscribe({
         next: (res: any) => {
-          // نتوقع مصفوفة من الكائنات المشابهة للـ UploadedFile
           this.files = res as UploadedFile[];
         },
         error: (err: any) => console.error(err),
@@ -52,6 +50,10 @@ export class UploadAiComponent implements OnInit {
       (file.originalName ?? '').toLowerCase().includes(term)
     );
   }
+  showAlert(message: string) {
+    this.alertMessage = message;
+    setTimeout(() => (this.alertMessage = ''), 2000);
+  }
 
   onFileSelected(event: Event) {
     const input = event.target as HTMLInputElement | null;
@@ -62,7 +64,7 @@ export class UploadAiComponent implements OnInit {
       const allowedExtensions = ['csv', 'xls', 'xlsx'];
       const ext = selectedFile.name.split('.').pop()?.toLowerCase();
       if (!ext || !allowedExtensions.includes(ext)) {
-        alert('Invalid file type. Allowed: CSV, XLS, XLSX');
+        this.showAlert('Invalid file type. Allowed: CSV, XLS, XLSX');
         return;
       }
       this.file = selectedFile;
@@ -75,7 +77,6 @@ export class UploadAiComponent implements OnInit {
 
   generateReport() {
     if (!this.file || !this.prompt.trim()) {
-      alert('Please select a file and enter a prompt first.');
       return;
     }
 
@@ -161,7 +162,6 @@ originalName: this.file.name.replace(/\.[^/.]+$/, '.pdf'),
   }
   
 
-  // === NEW: open file in a new tab (view) ===
   viewFile(fileId: string) {
     const token = localStorage.getItem('token');
     if (!token) {
@@ -173,10 +173,11 @@ originalName: this.file.name.replace(/\.[^/.]+$/, '.pdf'),
     const url = `http://localhost:3000/api/ai/files/${fileId}/download`;
     this.uploadAiService.downloadFile(url, token).subscribe({
       next: (blob: Blob) => {
+        console.log('blob:', blob);
+
         const objectUrl = window.URL.createObjectURL(blob);
         const win = window.open(objectUrl, '_blank');
         if (!win) {
-          // إذا تم حظر الـ popup نفّذي فتح الرابط في نفس النافذة كبديل
           window.location.href = objectUrl;
         }
         setTimeout(() => window.URL.revokeObjectURL(objectUrl), 15000);
