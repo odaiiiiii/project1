@@ -54,7 +54,7 @@ exports.analyzeData = async (req, res) => {
       // save PDF to database
       const newFile = new File({
         user: req.user.id,
-        originalName: file.originalname,
+        originalName: `${file.originalname.replace(/\.[^/.]+$/, ".pdf")}`,
         filename: `${Date.now()}-${file.originalname}`,
         pdfData: pdfBuffer,
       });

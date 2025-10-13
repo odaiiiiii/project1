@@ -88,11 +88,12 @@ export class UploadAiComponent implements OnInit {
           ? `http://localhost:3000/api/ai/files/${res.fileId}/download`
           : null;
         this.loading = false;
+        console.log('API response:', res);
 
         if (res.fileId && this.file) {
           const newFile: UploadedFile = {
             _id: res.fileId,
-            originalName: this.file.name,
+originalName: this.file.name.replace(/\.[^/.]+$/, '.pdf'),
             createdAt: new Date().toISOString(),
           };
           this.files.push(newFile);
@@ -151,13 +152,14 @@ export class UploadAiComponent implements OnInit {
         const objectUrl = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = objectUrl;
-        a.download = 'report.pdf';
+        a.download = this.files.find(f => f._id === fileId)?.originalName || 'file.pdf';
         a.click();
         setTimeout(() => window.URL.revokeObjectURL(objectUrl), 10000);
       },
       error: (err) => console.error(err),
     });
   }
+  
 
   // === NEW: open file in a new tab (view) ===
   viewFile(fileId: string) {
@@ -166,6 +168,7 @@ export class UploadAiComponent implements OnInit {
       alert('Please login to view the file.');
       return;
     }
+    
 
     const url = `http://localhost:3000/api/ai/files/${fileId}/download`;
     this.uploadAiService.downloadFile(url, token).subscribe({
@@ -184,4 +187,5 @@ export class UploadAiComponent implements OnInit {
       },
     });
   }
+  
 }
