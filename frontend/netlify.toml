@@ -1,0 +1,12 @@
+[build]
+  # الأمر اللي ينشئ الملفات النهائية
+  command = "npm install && npm run build"
+  
+  # مجلد الملفات الجاهزة للنشر
+  publish = "dist/ai-powered"
+
+# إعادة توجيه كل المسارات إلى index.html (مهم للـ Angular Router)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

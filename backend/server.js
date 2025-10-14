@@ -14,7 +14,7 @@ connectDB();
 // cors settings
 app.use(
   cors({
-    origin: "http://localhost:4200", // لاحقًا غيرها إلى رابط الفرونت على Render
+    origin: "*", // لاحقًا غيرها إلى رابط الفرونت على Render
     credentials: true,
   })
 );
