@@ -19,10 +19,14 @@ function readDataFile(file) {
         .on("end", () => resolve(rows))
         .on("error", reject);
     } else if (ext === ".xlsx") {
-      const workbook = xlsx.readFile(file.path);
-      const sheet = workbook.Sheets[workbook.SheetNames[0]];
-      const rows = xlsx.utils.sheet_to_json(sheet);
-      resolve(rows);
+      try {
+        const workbook = xlsx.readFile(file.path);
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        const rows = xlsx.utils.sheet_to_json(sheet);
+        resolve(rows);
+      } catch (err) {
+        reject(err);
+      }
     } else {
       fs.unlinkSync(file.path);
       reject(`Unsupported file type: ${ext}`);
@@ -42,35 +46,44 @@ exports.analyzeData = async (req, res) => {
 
     const data = await readDataFile(file);
     const dataSummary = JSON.stringify(data.slice(0, 10), null, 2);
+
+    // generate report text from AI
     const reportText = await generateAIReport(prompt, dataSummary);
 
-    // create PDF
+    // create PDF in memory
     const doc = new PDFDocument();
     let buffers = [];
-    doc.on("data", buffers.push.bind(buffers));
+    doc.on("data", (chunk) => buffers.push(chunk));
     doc.on("end", async () => {
-      const pdfBuffer = Buffer.concat(buffers);
+      try {
+        const pdfBuffer = Buffer.concat(buffers);
 
-      // save PDF to database
-      const newFile = new File({
-        user: req.user.id,
-        originalName: `${file.originalname.replace(/\.[^/.]+$/, ".pdf")}`,
-        filename: `${Date.now()}-${file.originalname}`,
-        pdfData: pdfBuffer,
-      });
-      await newFile.save();
+        // save PDF to database
+        const newFile = new File({
+          user: req.user.id,
+          originalName: `${file.originalname.replace(/\.[^/.]+$/, ".pdf")}`,
+          filename: `${Date.now()}-${file.originalname}`,
+          pdfData: pdfBuffer,
+        });
+        await newFile.save();
 
-      // delete uploaded file
-      fs.unlinkSync(file.path);
-      doc.font("Times-Roman").fontSize(14).text(reportText, { align: "left" });
+        // delete uploaded file
+        fs.unlinkSync(file.path);
 
-      res.json({
-        message: "Report generated and saved successfully",
-        fileId: newFile._id,
-        reportText: reportText,
-      });
+        // return result (report text + file ID)
+        res.json({
+          message: "Report generated and saved successfully",
+          fileId: newFile._id,
+          reportText,
+        });
+      } catch (err) {
+        console.error(err);
+        res.status(500).json({ message: "Error saving PDF", error: err.message });
+      }
     });
 
+    // write content to PDF **قبل doc.end()**
+    doc.font("Times-Roman").fontSize(14).text(reportText, { align: "left" });
     doc.end();
   } catch (error) {
     console.error(error);
@@ -92,7 +105,7 @@ exports.downloadFile = async (req, res) => {
 
     res.set({
       "Content-Type": "application/pdf",
-      "Content-Disposition": `inline; filename="${file.originalName}.pdf"`,
+      "Content-Disposition": `inline; filename="${file.originalName}"`,
     });
 
     res.send(file.pdfData);

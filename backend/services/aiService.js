@@ -1,4 +1,4 @@
- require("dotenv").config();
+require("dotenv").config();
 const { GoogleGenAI } = require("@google/genai");
 
 const ai = new GoogleGenAI({
@@ -10,11 +10,11 @@ async function generateAIReport(prompt, dataSummary) {
     const fullPrompt = `${prompt}\n\nHere is the dataset summary:\n${dataSummary}\n`;
 
     const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash", 
+      model: "gemini-2.5-flash",
       contents: fullPrompt,
     });
 
-    return response.text;
+    return response.text; // فقط النص الناتج
   } catch (err) {
     console.error("Gemini API error:", err);
     throw err;
