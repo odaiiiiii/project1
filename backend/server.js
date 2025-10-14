@@ -14,7 +14,7 @@ connectDB();
 // cors settings
 app.use(
   cors({
-    origin: "http://localhost:4200", // accept requests from any origin
+    origin: "http://localhost:4200", // لاحقًا غيرها إلى رابط الفرونت على Render
     credentials: true,
   })
 );
@@ -26,6 +26,11 @@ app.use("/uploads", express.static("uploads"));
 //  Routes
 app.use("/api/users", userRoutes);
 app.use("/api/ai", aiRoutes);
+
+// 👇 هذا الجديد
+app.get('/', (req, res) => {
+  res.send('✅ Backend is running on Render');
+});
 
 //  start server
 app.listen(PORT, () =>

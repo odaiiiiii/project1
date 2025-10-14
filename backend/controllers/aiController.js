@@ -62,6 +62,7 @@ exports.analyzeData = async (req, res) => {
 
       // delete uploaded file
       fs.unlinkSync(file.path);
+      doc.font("Times-Roman").fontSize(14).text(reportText, { align: "left" });
 
       res.json({
         message: "Report generated and saved successfully",
@@ -70,7 +71,6 @@ exports.analyzeData = async (req, res) => {
       });
     });
 
-    doc.font("Times-Roman").fontSize(14).text(reportText, { align: "left" });
     doc.end();
   } catch (error) {
     console.error(error);
