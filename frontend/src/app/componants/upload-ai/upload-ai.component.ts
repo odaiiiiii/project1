@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { UploadAiService } from '../../services/upload-ai.service';
 import { Router } from '@angular/router';
+import { environment } from '../../../environments/environment';
 
 interface UploadedFile {
   _id: string;
@@ -27,6 +28,7 @@ export class UploadAiComponent implements OnInit {
   isSidebarOpen = false;
   searchTerm: string = '';
   alertMessage: string = '';
+
   constructor(
     private uploadAiService: UploadAiService,
     private router: Router
@@ -50,6 +52,7 @@ export class UploadAiComponent implements OnInit {
       (file.originalName ?? '').toLowerCase().includes(term)
     );
   }
+
   showAlert(message: string) {
     this.alertMessage = message;
     setTimeout(() => (this.alertMessage = ''), 2000);
@@ -86,7 +89,7 @@ export class UploadAiComponent implements OnInit {
       next: (res: any) => {
         this.report = res.reportText || res.message;
         this.pdfUrl = res.fileId
-          ? `http://localhost:3000/api/ai/files/${res.fileId}/download`
+          ? `${environment.apiUrl}/api/ai/files/${res.fileId}/download`
           : null;
         this.loading = false;
         console.log('API response:', res);
@@ -94,7 +97,7 @@ export class UploadAiComponent implements OnInit {
         if (res.fileId && this.file) {
           const newFile: UploadedFile = {
             _id: res.fileId,
-originalName: this.file.name.replace(/\.[^/.]+$/, '.pdf'),
+            originalName: this.file.name.replace(/\.[^/.]+$/, '.pdf'),
             createdAt: new Date().toISOString(),
           };
           this.files.push(newFile);
@@ -143,24 +146,23 @@ originalName: this.file.name.replace(/\.[^/.]+$/, '.pdf'),
 
   downloadFile(fileId: string) {
     const token = localStorage.getItem('token');
-    if (!token) {
-      return;
-    }
+    if (!token) return;
 
-    const url = `http://localhost:3000/api/ai/files/${fileId}/download`;
+    const url = `${environment.apiUrl}/api/ai/files/${fileId}/download`;
     this.uploadAiService.downloadFile(url, token).subscribe({
       next: (blob: Blob) => {
         const objectUrl = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = objectUrl;
-        a.download = this.files.find(f => f._id === fileId)?.originalName || 'file.pdf';
+        a.download =
+          this.files.find((f) => f._id === fileId)?.originalName ||
+          'file.pdf';
         a.click();
         setTimeout(() => window.URL.revokeObjectURL(objectUrl), 10000);
       },
       error: (err) => console.error(err),
     });
   }
-  
 
   viewFile(fileId: string) {
     const token = localStorage.getItem('token');
@@ -168,9 +170,8 @@ originalName: this.file.name.replace(/\.[^/.]+$/, '.pdf'),
       alert('Please login to view the file.');
       return;
     }
-    
 
-    const url = `http://localhost:3000/api/ai/files/${fileId}/download`;
+    const url = `${environment.apiUrl}/api/ai/files/${fileId}/download`;
     this.uploadAiService.downloadFile(url, token).subscribe({
       next: (blob: Blob) => {
         console.log('blob:', blob);
@@ -188,5 +189,4 @@ originalName: this.file.name.replace(/\.[^/.]+$/, '.pdf'),
       },
     });
   }
-  
 }

@@ -1,12 +1,14 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment'; // استيراد environment
 
 @Injectable({
   providedIn: 'root',
 })
 export class UploadAiService {
-  private apiUrl = 'http://localhost:3000/api/ai/analyze';
+  private analyzeUrl = `${environment.apiUrl}/api/ai/analyze`;
+  private filesUrl = `${environment.apiUrl}/api/ai/files`;
 
   constructor(private http: HttpClient) {}
 
@@ -20,12 +22,12 @@ export class UploadAiService {
       ? new HttpHeaders({ Authorization: `Bearer ${token}` })
       : undefined;
 
-    return this.http.post(this.apiUrl, formData, { headers });
+    return this.http.post(this.analyzeUrl, formData, { headers });
   }
 
   getFiles(token: string): Observable<any> {
     const headers = new HttpHeaders({ Authorization: `Bearer ${token}` });
-    return this.http.get('http://localhost:3000/api/ai/files', { headers });
+    return this.http.get(this.filesUrl, { headers });
   }
 
   downloadFile(url: string, token: string | null): Observable<Blob> {
@@ -40,8 +42,6 @@ export class UploadAiService {
     const headers = token
       ? new HttpHeaders({ Authorization: `Bearer ${token}` })
       : undefined;
-    return this.http.delete(`http://localhost:3000/api/ai/files/${fileId}`, {
-      headers,
-    });
+    return this.http.delete(`${this.filesUrl}/${fileId}`, { headers });
   }
 }
